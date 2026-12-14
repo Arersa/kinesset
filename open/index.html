@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כינסת</title>
+<meta name="description" content="קישור מאפליקציית כינסת: מידע פתוח על הכנסת.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://arersa.github.io/kinesset/favicon.png">
+<style>
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Arial, sans-serif; line-height: 1.6; color: #1c1c1e; background: #fff; }
+  header { background: linear-gradient(#0040a8, #001a4d); color: #fff; text-align: center; padding: 36px 20px 28px; }
+  header img { width: 88px; height: 88px; border-radius: 20px; }
+  header p { margin: 8px 0 0; color: #ccddf6; }
+  main { max-width: 520px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 1.35em; margin: 0 0 20px; white-space: pre-line; }
+  .btn { display: block; text-align: center; padding: 14px; border-radius: 12px; font-size: 1.05em; font-weight: 600; text-decoration: none; margin: 12px 0; }
+  .main { background: #0040a8; color: #fff; }
+  .alt { border: 1px solid #0040a8; color: #0040a8; }
+  .note { color: #666; font-size: .92em; }
+  a { color: #0040a8; }
+  [hidden] { display: none !important; }
+  @media (prefers-color-scheme: dark) { body { background: #000; color: #eee; } .note { color: #aaa; } .alt, a { color: #6699dd; border-color: #6699dd; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="https://arersa.github.io/kinesset/icon.png" alt="אייקון כינסת">
+  <p>כינסת · כל המידע על הכנסת</p>
+</header>
+<main>
+  <h1 id="title">קישור מכינסת</h1>
+  <a id="open" class="btn main" href="../">פתיחה באפליקציה</a>
+  <a id="store" class="btn alt" href="https://apps.apple.com/app/id6841048862">אין לכם את האפליקציה? הורדה מה-App Store</a>
+  <a id="source" class="btn alt" hidden>לצפייה באתר המקור</a>
+  <p class="note">כינסת היא אפליקציה לא רשמית ואינה קשורה לכנסת. <a href="../">על האפליקציה</a></p>
+</main>
+<script>
+  // A shared link from the app: ?to=<app path>&t=<name>&src=<official page>. Only known shapes are used (nothing from the URL runs)
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var to = q.get('to') || '';
+    var t = q.get('t') || '';
+    var src = q.get('src') || '';
+    // App paths as in the app (navigation/webLinking): bill/123, governments/37, video?url=...
+    if (/^[a-z-]+(\/[0-9]+)?(\?[^#]*)?$/.test(to)) document.getElementById('open').href = 'kinesset://' + to;
+    if (t) { document.getElementById('title').textContent = t.slice(0, 300); document.title = t.slice(0, 80) + ' · כינסת'; }
+    // The official source: only the Knesset and Wikisource sites
+    try {
+      var u = new URL(src);
+      if (u.protocol === 'https:' && /(^|\.)(knesset\.gov\.il|wikisource\.org)$/.test(u.hostname)) {
+        var a = document.getElementById('source');
+        a.href = u.href;
+        a.textContent = /wikisource/.test(u.hostname) ? 'לנוסח בוויקיטקסט' : 'לצפייה באתר הכנסת';
+        a.hidden = false;
+      }
+    } catch (e) { /* no source */ }
+  })();
+</script>
+</body>
+</html>
