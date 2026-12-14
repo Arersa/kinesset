@@ -53,7 +53,8 @@
     var open = document.getElementById('open');
     if (ok && android) {
       // One tap: the app if installed, otherwise Google Play (when published) or back here with a note
-      var back = location.href.split('#')[0] + (location.search ? '&' : '?') + 'noapp=1';
+      var here = location.href.split('#')[0];
+      var back = q.get('noapp') === '1' ? here : here + (location.search ? '&' : '?') + 'noapp=1';
       open.href = 'intent://' + to + '#Intent;scheme=kinesset;package=com.arersa.knessetapp;'
         + (PLAY_LIVE ? '' : 'S.browser_fallback_url=' + encodeURIComponent(back) + ';') + 'end';
     } else if (ok) open.href = 'kinesset://' + to;
