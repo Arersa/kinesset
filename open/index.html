@@ -31,7 +31,9 @@
 <main>
   <h1 id="title">קישור מכינסת</h1>
   <a id="open" class="btn main" href="../">פתיחה באפליקציה</a>
+  <p id="noapp" class="note" hidden>האפליקציה לא מותקנת במכשיר הזה.</p>
   <a id="store" class="btn alt" href="https://apps.apple.com/app/id6841048862">אין לכם את האפליקציה? הורדה מה-App Store</a>
+  <a id="play" class="btn alt" href="https://play.google.com/store/apps/details?id=com.arersa.knessetapp" hidden>אין לכם את האפליקציה? הורדה מ-Google Play</a>
   <a id="source" class="btn alt" hidden>לצפייה באתר המקור</a>
   <p class="note">כינסת היא אפליקציה לא רשמית ואינה קשורה לכנסת. <a href="../">על האפליקציה</a></p>
 </main>
@@ -43,7 +45,23 @@
     var t = q.get('t') || '';
     var src = q.get('src') || '';
     // App paths as in the app (navigation/webLinking): bill/123, governments/37, video?url=...
-    if (/^[a-z-]+(\/[0-9]+)?(\?[^#]*)?$/.test(to)) document.getElementById('open').href = 'kinesset://' + to;
+    // The Android app is not on Google Play yet: true once it is (then the Play button shows, and Chrome sends a phone
+    // without the app straight to Google Play)
+    var PLAY_LIVE = false;
+    var android = /Android/i.test(navigator.userAgent);
+    var ok = /^[a-z-]+(\/[0-9]+)?(\?[^#]*)?$/.test(to);
+    var open = document.getElementById('open');
+    if (ok && android) {
+      // One tap: the app if installed, otherwise Google Play (when published) or back here with a note
+      var back = location.href.split('#')[0] + (location.search ? '&' : '?') + 'noapp=1';
+      open.href = 'intent://' + to + '#Intent;scheme=kinesset;package=com.arersa.knessetapp;'
+        + (PLAY_LIVE ? '' : 'S.browser_fallback_url=' + encodeURIComponent(back) + ';') + 'end';
+    } else if (ok) open.href = 'kinesset://' + to;
+    if (android) {
+      document.getElementById('store').hidden = true;
+      document.getElementById('play').hidden = !PLAY_LIVE;
+      document.getElementById('noapp').hidden = q.get('noapp') !== '1';
+    }
     if (t) { document.getElementById('title').textContent = t.slice(0, 300); document.title = t.slice(0, 80) + ' · כינסת'; }
     // The official source: only the Knesset and Wikisource sites
     try {
