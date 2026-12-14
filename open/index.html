@@ -32,7 +32,8 @@
   <h1 id="title">קישור מכינסת</h1>
   <a id="open" class="btn main" href="../">פתיחה באפליקציה</a>
   <p id="noapp" class="note" hidden>האפליקציה לא מותקנת במכשיר הזה.</p>
-  <a id="store" class="btn alt" href="https://apps.apple.com/app/id6841048862">אין לכם את האפליקציה? הורדה מה-App Store</a>
+  <a id="store" class="btn alt" href="https://apps.apple.com/app/id6841048862" hidden>אין לכם את האפליקציה? הורדה מה-App Store</a>
+  <p id="soon" class="note">האפליקציה תגיע בקרוב לחנויות.</p>
   <a id="play" class="btn alt" href="https://play.google.com/store/apps/details?id=com.arersa.knessetapp" hidden>אין לכם את האפליקציה? הורדה מ-Google Play</a>
   <a id="source" class="btn alt" hidden>לצפייה באתר המקור</a>
   <p class="note">כינסת היא אפליקציה לא רשמית ואינה קשורה לכנסת. <a href="../">על האפליקציה</a></p>
@@ -48,6 +49,9 @@
     // The Android app is not on Google Play yet: true once it is (then the Play button shows, and Chrome sends a phone
     // without the app straight to Google Play)
     var PLAY_LIVE = false;
+    // The iPhone app is in TestFlight only: true once it is on the App Store (shows the App Store button). On that day also add
+    // to <head>: <meta name="apple-itunes-app" content="app-id=6841048862"> (Safari's own "Open" / "Get" banner)
+    var APP_STORE_LIVE = false;
     var android = /Android/i.test(navigator.userAgent);
     var ok = /^[a-z-]+(\/[0-9]+)?(\?[^#]*)?$/.test(to);
     var open = document.getElementById('open');
@@ -58,8 +62,9 @@
       open.href = 'intent://' + to + '#Intent;scheme=kinesset;package=com.arersa.knessetapp;'
         + (PLAY_LIVE ? '' : 'S.browser_fallback_url=' + encodeURIComponent(back) + ';') + 'end';
     } else if (ok) open.href = 'kinesset://' + to;
+    document.getElementById('store').hidden = android || !APP_STORE_LIVE;
+    document.getElementById('soon').hidden = android ? PLAY_LIVE : APP_STORE_LIVE;
     if (android) {
-      document.getElementById('store').hidden = true;
       document.getElementById('play').hidden = !PLAY_LIVE;
       document.getElementById('noapp').hidden = q.get('noapp') !== '1';
     }
